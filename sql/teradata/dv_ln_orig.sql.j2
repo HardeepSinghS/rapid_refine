@@ -1,0 +1,18 @@
+SELECT
+    me_dt,
+    acct_id,
+    aa_num,
+    acct_num,
+    dsr_ratio,
+    mrgn_of_advn,
+    pur_prc,
+    score_val,
+    score_ratg,
+    score_dt,
+    crd_appl_type,
+    apprvl_dt,
+    tot_lmt_crd,
+    scrcrd_id
+FROM my_eprd2_vr_cdm.dv_ln_orig
+WHERE me_dt = DATE '{{ run_date }}'
+;

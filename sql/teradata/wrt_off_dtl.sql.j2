@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    acct_id,
+    wrt_off_ind
+FROM my_eprd2_vr_cdm.wrt_off_dtl
+WHERE me_dt = DATE '{{ run_date }}'
+;

@@ -1,0 +1,13 @@
+SELECT
+    acct_id:          COALESCE(fin.acct_id, ftp.acct_id),
+    int_incm:         fin.int_incm_globl_amt,
+    int_exp:          fin.int_exp_globl_amt,
+    non_int_incm:     fin.non_int_incm_globl_amt,
+    non_int_exp:      fin.non_int_exp_globl_amt,
+    fund_cr_amt:      ftp.fund_cr_amt,
+    fund_chrg_amt:    ftp.fund_chrg_amt,
+    net_int_incm_amt: ftp.net_int_incm_amt
+FROM '{{ file_path }}\{{ run_date }}\mo_acct_incm_exp.parquet' AS fin
+    FULL OUTER JOIN '{{ file_path }}\{{ run_date }}\mo_acct_ftp_dtl.parquet' AS ftp
+        ON fin.acct_id = ftp.acct_id
+;

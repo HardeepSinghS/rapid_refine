@@ -1,0 +1,12 @@
+SELECT
+    me_dt,
+    cms_lsp_appr_lmts_id,
+    cms_limit_profile_id,
+    lmt_id,
+    source_id,
+    lmt_prd_type_value,
+    cms_limit_status,
+    lmt_fac_type_value
+FROM my_eprd2_vr_cdm.mbb_cms_facility
+WHERE me_dt = DATE '{{ run_date }}'
+;

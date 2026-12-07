@@ -1,0 +1,11 @@
+SELECT
+    me_dt,
+    cms_lsp_lmt_profile_id,
+    llp_le_id,
+    llp_bca_ref_num,
+    cms_bca_status,
+    cms_orig_country,
+    source_id
+FROM my_eprd2_vr_cdm.mbb_cms_aa
+WHERE me_dt = DATE '{{ run_date }}'
+;

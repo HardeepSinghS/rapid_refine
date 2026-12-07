@@ -1,0 +1,15 @@
+SELECT
+    me_dt,
+    acct_id,
+    blk_cd,
+    blk_desc,
+    blk_dt,
+    alt_blk_cd,
+    alt_blk_desc,
+    alt_blk_dt,
+    bhvral_scr,
+    bhvral_scr_dt,
+    card_expn_dt
+FROM my_eprd2_vr_cdm.card_acct_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

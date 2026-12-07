@@ -1,0 +1,11 @@
+SELECT
+    me_dt,
+    emp_type_cd,
+    emp_type_desc,
+    emp_type_lvl0_desc,
+    emp_type_lvl1_desc,
+    emp_type_lvl2_desc,
+    emp_type_lvl3_desc
+FROM my_eprd2_vr_cdm.emp_type_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

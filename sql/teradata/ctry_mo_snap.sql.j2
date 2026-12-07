@@ -1,0 +1,10 @@
+SELECT
+    me_dt,
+    ctry_cd,
+    ctry_id,
+    ctry_name,
+    iso_ctry_alp_2_cd,
+    iso_ctry_num
+FROM my_eprd2_vr_cdm.ctry_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

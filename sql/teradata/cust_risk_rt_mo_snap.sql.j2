@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    cust_id,
+    risk_grade_prcn
+FROM my_eprd2_vr_cdm.cust_risk_rt_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

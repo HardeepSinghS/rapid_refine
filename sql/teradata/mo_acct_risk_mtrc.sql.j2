@@ -1,0 +1,16 @@
+SELECT
+    me_dt,
+    acct_id,
+    ln_of_bus_id,
+    rtl_risk_grade,
+    prbty_of_dflt,
+    loss_gvn_dflt,
+    expsr_at_dflt_globl_amt,
+    rwa_aft_rmg_aft_scf_globl_amt,
+    rwa_after_risk_mit_amt,
+    exptd_loss_globl_amt,
+    ltv_ratio,
+    best_el_estmtd_globl_amt
+FROM my_eprd2_vr_cdm.mo_acct_risk_mtrc
+WHERE me_dt = DATE '{{ run_date }}'
+;

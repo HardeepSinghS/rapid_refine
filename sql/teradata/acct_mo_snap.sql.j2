@@ -1,0 +1,24 @@
+SELECT
+    me_dt,
+    acct_id,
+    acct_num,
+    acct_opng_brnch_id,
+    prmry_cust_id,
+    prod_id,
+    ln_of_bus_id,
+    busn_segmt_id,
+    fincg_type_cd,
+    acct_sts,
+    acct_clsd_ind,
+    acct_clsd_dt,
+    aa_aprvd_dt,
+    acct_opnd_dt,
+    maturity_dt,
+    cur_grs_rt,
+    int_type_cd,
+    jnt_acct_ind,
+    parnt_acct_id,
+    acct_sub_type
+FROM my_eprd2_vr_cdm.acct_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

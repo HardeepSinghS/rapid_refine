@@ -1,0 +1,29 @@
+SELECT
+    acct_id:            acct.acct_id,
+    cur_gross_rate:     acct.cur_grs_rt,
+    adjustable_type_cd: acct.int_type_cd,
+    jnt_acct_ind:       acct.jnt_acct_ind,
+    inst_amt:           loans.instalment_amt,
+    pmt_freq:           loans.pmt_freq,
+    pmt_freq_mult:      loans.pmt_freq_per,
+    pmt_due_dt:         loans.pmt_due_dt,
+    first_pmt_duedt:    loans.fst_pmt_due_dt,
+    base_rate:          loans.int_base_rt,
+    margin_gross:       loans.int_sprd,
+    repymt_opt:         loans.repymt_opt
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loans
+        ON acct.acct_id = loans.acct_id
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

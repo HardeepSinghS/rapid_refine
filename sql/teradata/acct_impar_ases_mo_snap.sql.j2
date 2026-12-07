@@ -1,0 +1,11 @@
+SELECT
+    me_dt,
+    acct_id,
+    impar_stage_cd,
+    stage3_fst_clasfied_dt,
+    stage_rsn,
+    busn_segmt_id,
+    ln_of_bus_id
+FROM my_eprd2_vr_cdm.acct_impar_ases_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

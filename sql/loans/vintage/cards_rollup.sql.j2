@@ -1,0 +1,17 @@
+-- Multi-month Cards vintage rollup matching 05 ccpl_vintage_new.sql (MAIN_2).
+SELECT
+    fincg_type_cd:  fincg_type_cd,
+    mob:            mob,
+    booking:        booking,
+    yr:             yr,
+    level_5:        level_5,
+    avg_gil:        AVG(gil)
+FROM read_parquet('{{ output_path }}\*\vintage\cards.parquet')
+WHERE yr >= 2018
+GROUP BY
+    fincg_type_cd,
+    mob,
+    booking,
+    yr,
+    level_5
+;

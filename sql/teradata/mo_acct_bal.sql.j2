@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    acct_id,
+    bal_outst_globl_amt
+FROM my_eprd2_vr_cdm.mo_acct_bal
+WHERE me_dt = DATE '{{ run_date }}'
+;

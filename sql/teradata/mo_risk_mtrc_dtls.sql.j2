@@ -1,0 +1,9 @@
+SELECT
+    me_dt,
+    acct_id,
+    SUM(undrw_globl_amt)    AS undrw_globl_amt,
+    SUM(drw_globl_amt)      AS drw_globl_amt
+FROM my_eprd2_vr_cdm.mo_risk_mtrc_dtls
+WHERE me_dt = DATE '{{ run_date }}'
+GROUP BY me_dt, acct_id
+;

@@ -1,0 +1,9 @@
+SELECT
+    cal_dt,
+    acct_id,
+    cr_lmt_appr_globl_amt,
+    cr_lmt_utilised_globl_amt,
+    cr_lmt_drwg_globl_amt
+FROM my_eprd2_vr_cdm.mo_acct_lmt
+WHERE cal_dt = DATE '{{ run_date }}'
+;

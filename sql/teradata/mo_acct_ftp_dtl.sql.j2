@@ -1,0 +1,9 @@
+SELECT
+    me_dt,
+    acct_id,
+    fund_cr_amt,
+    fund_chrg_amt,
+    net_int_incm_amt
+FROM my_eprd2_vr_cdm.mo_acct_ftp_dtl
+WHERE me_dt = DATE '{{ run_date }}'
+;

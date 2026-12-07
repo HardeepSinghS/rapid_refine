@@ -1,0 +1,43 @@
+-- Incremental per-month Auto vintage slice (run once per month-end from 2020-01-31 onward).
+-- Combine monthly outputs across dates using vintage/auto_rollup.sql.j2.
+SELECT
+    me_dt:          acct.me_dt,
+    acct_id:        acct.acct_id,
+    booking:        STRFTIME(acct.acct_opnd_dt, '%Y-%m'),
+    yr:             EXTRACT(YEAR FROM acct.acct_opnd_dt)::INTEGER,
+    mob:            DATEDIFF('month', acct.acct_opnd_dt, acct.me_dt) + 1,
+    gil:
+        1.0 * IF(
+            impar.impar_stage_cd = 'STAGE3',
+            bal.bal_outst_globl_amt - sec.int_uwi_opng_globl_amt + sec.eir_adj_globl_amt,
+            - sec.int_uwi_opng_globl_amt
+        ) / NULLIF(bal.bal_outst_globl_amt - sec.int_uwi_opng_globl_amt + sec.eir_adj_globl_amt, 0),
+    applim_rng:
+        CASE
+            WHEN limits.cr_lmt_appr_globl_amt >= 1_000_000 THEN '>=1mil'
+            WHEN limits.cr_lmt_appr_globl_amt >= 500_000   THEN '>=500k-1mil'
+            WHEN limits.cr_lmt_appr_globl_amt >= 300_000   THEN '>=300k-500k'
+            WHEN limits.cr_lmt_appr_globl_amt >= 200_000   THEN '>=200k-300k'
+            WHEN limits.cr_lmt_appr_globl_amt >= 100_000   THEN '>=100k-200k'
+            WHEN limits.cr_lmt_appr_globl_amt >= 50_000    THEN '>=50k-100k'
+            WHEN limits.cr_lmt_appr_globl_amt >= 30_000    THEN '>=30k-50k'
+            WHEN limits.cr_lmt_appr_globl_amt >= 10_000    THEN '>=10k-30k'
+            WHEN limits.cr_lmt_appr_globl_amt > 0          THEN '<10k'
+            ELSE 'No Info'
+        END
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_bal.parquet' AS bal
+        ON acct.acct_id = bal.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_scty_clas_prvsn.parquet' AS sec
+        ON acct.acct_id = sec.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\acct_impar_ases_mo_snap.parquet' AS impar
+        ON acct.acct_id = impar.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_lmt.parquet' AS limits
+        ON acct.acct_id = limits.acct_id
+WHERE acct.me_dt >= DATE '2020-01-01'
+  AND acct.acct_opnd_dt > DATE '2019-12-31'
+  AND acct.acct_opnd_dt IS NOT NULL
+  AND acct.ln_of_bus_id IN ('Auto', 'Auto Finance')
+  AND bal.bal_outst_globl_amt > 0
+  AND DATEDIFF('month', acct.acct_opnd_dt, acct.me_dt) > 0
+;

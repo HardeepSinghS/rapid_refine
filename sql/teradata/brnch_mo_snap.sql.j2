@@ -1,0 +1,23 @@
+SELECT
+    me_dt,
+    brnch_id,
+    brnch_cd,
+    brnch_name,
+    brnch_type,
+    zn_id,
+    zn_name,
+    st_id,
+    st_name,
+    rgn_id,
+    rgn_name,
+    busn_ctr_id,
+    brnch_abbr_nm,
+    brnch_rptg_nm,
+    base_brnch_id,
+    wlth_mgmt_ctr_id,
+    brnch_cd_5d,
+    wlth_mgmt_clus,
+    base_brnch_grp
+FROM my_eprd2_vr_cdm.brnch_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

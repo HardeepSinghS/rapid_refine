@@ -1,0 +1,134 @@
+SELECT
+    cust_id:                cust.cust_id,
+    cust_nm:                cust.cust_nm,
+    cust_segmt:             cust.cust_segmt,
+    cust_clas:              cust.cust_clas,
+    cntpty_type:            cust.cntpty_type,
+    sub_mkt_segmt:          cust.sub_mkt_segmt,
+    cust_rltnshp_strt_dt:   cust.cust_rltnshp_strt_dt,
+    new_ic_num:             cust.new_ic_num,
+    other_id:               cust.other_id,
+    other_id_type:          cust.other_id_type,
+    indrl_sectr_cd:         cust.indrl_sectr_cd,
+    indrl_sectr_desc:       indrl.indrl_sectr_desc,
+    indrl_sectr_lvl1_desc:  indrl.indrl_sectr_lvl1_desc,
+    indrl_sectr_lvl2_desc:  indrl.indrl_sectr_lvl2_desc,
+    orgn_estbld_dt:         inst.orgn_estbld_dt,
+    natr_of_busn:           inst.natr_of_busn,
+    dt_of_birth:            ind.dt_of_birth,
+    age:
+        COALESCE(
+            DATEDIFF('year', ind.dt_of_birth, ind.me_dt),
+            IF(
+                inst.orgn_estbld_dt <= inst.me_dt,
+                DATEDIFF('year', inst.orgn_estbld_dt, inst.me_dt),
+                NULL
+            )
+        ),
+    age_range:
+        CASE
+            WHEN age < 25 THEN '<25 years'
+            WHEN age >= 25 AND age < 30 THEN '25 to <30 years'
+            WHEN age >= 30 AND age < 35 THEN '30 to <35 years'
+            WHEN age >= 35 AND age < 40 THEN '35 to <40 years'
+            WHEN age >= 40 AND age < 45 THEN '40 to <45 years'
+            WHEN age >= 45 AND age < 50 THEN '45 to <50 years'
+            WHEN age >= 50 AND age < 55 THEN '50 to <55 years'
+            WHEN age >= 55 THEN '55 years and above'
+            ELSE 'Not Populated'
+        END,
+    race:                   ind.ethinicity,
+    gndr:                   ind.gndr,
+    ntlty:                  ind.ntlty,
+    emplyr_nm:              ind.emplyr_nm,
+    occupation:             ind.cust_ocptn,
+    ocptn_sectr_cd:         ind.ocptn_sectr_cd,
+    ocptn_sectr_desc:       ocptn.ocptn_sectr_desc,
+    gcif_income:            ind.cust_mo_incm_rng,
+    agg_gcif_income:
+        CASE
+            WHEN gcif_income IN ('Up to RM999', 'RM1,000 to RM1,999', 'RM2,000 to RM2,999')
+                THEN 'Up to RM3K'
+            WHEN gcif_income IN ('RM3,000 to RM3,999', 'RM4,000 to RM4,999')
+                THEN 'RM3 - 5K'
+            WHEN gcif_income IN ('RM5,000 to RM5,999', 'RM6,000 to RM6,999', 'RM7,000 to RM7,999')
+                THEN 'RM5 - 8K'
+            WHEN gcif_income IN ('RM8,000 to RM8,999', 'RM9,000 to RM9,999')
+                THEN 'RM8 - 10K'
+            WHEN gcif_income IN ('RM10,000 to RM10,999', 'RM11,000 to RM14,999')
+                THEN 'RM10 - 15K'
+            WHEN gcif_income IN ('RM15,000 to RM20,000', 'Above RM 20,000')
+                THEN '> RM15K'
+            ELSE 'No Info'
+        END,
+    income_group:
+        CASE
+            WHEN gcif_income IN (
+                    'Up to RM999',
+                    'RM1,000 to RM1,999',
+                    'RM2,000 to RM2,999',
+                    'RM3,000 to RM3,999',
+                    'RM4,000 to RM4,999'
+                )
+                    THEN 'B40'
+            WHEN gcif_income IN (
+                    'RM5,000 to RM5,999',
+                    'RM6,000 to RM6,999',
+                    'RM7,000 to RM7,999',
+                    'RM8,000 to RM8,999',
+                    'RM9,000 to RM9,999',
+                    'RM10,000 to RM10,999'
+                )
+                    THEN 'M40'
+            WHEN gcif_income IN (
+                    'RM11,000 to RM14,999',
+                    'RM15,000 to RM20,000',
+                    'Above RM 20,000'
+                )
+                    THEN 'T20'
+            ELSE 'No Info'
+        END,
+    edu_lvl_cd:             ind.edu_lvl_cd,
+    edu_desc:
+        CASE TRY_CAST(TRIM(CAST(ind.edu_lvl_cd AS VARCHAR)) AS INTEGER)
+            WHEN 0 THEN 'Others'
+            WHEN 1 THEN 'Below Secondary'
+            WHEN 2 THEN 'Secondary'
+            WHEN 3 THEN 'Diploma'
+            WHEN 4 THEN 'Bachelor'
+            WHEN 5 THEN 'Masters'
+            WHEN 6 THEN 'Doctorate'
+            WHEN 7 THEN 'Professional Qualification'
+            ELSE 'No Info'
+        END,
+    mrtl_sts:               ind.mrtl_sts,
+    emp_type_cd:            ind.emp_type_cd,
+    emp_type_desc:
+        CASE
+            WHEN ind.emp_type_cd = '111' THEN 'Employer'
+            WHEN ind.emp_type_cd = '112' THEN 'Government Employee'
+            WHEN ind.emp_type_cd = '113' THEN 'Private Employee'
+            WHEN ind.emp_type_cd = '114' THEN 'Reporting Entity (RE) Employee'
+            WHEN ind.emp_type_cd = '115' THEN 'Self-employed/ Own Account Worker'
+            WHEN ind.emp_type_cd = '116' THEN 'Unpaid Family Worker'
+            WHEN ind.emp_type_cd = '120' THEN 'Unemployed'
+            WHEN ind.emp_type_cd = '200' THEN 'Outside Labour Force'
+            ELSE 'Others'
+        END,
+    retail_non_rtl:         IF(ind.gndr IS NULL, 'Non-Retail', 'Retail'),
+    address_line_1:         geo.address_line_1,
+    address_line_2:         geo.address_line_2,
+    address_line_3:         geo.address_line_3,
+    address_line_4:         geo.address_line_4
+FROM '{{ file_path }}\{{ run_date }}\cust_mo_snap.parquet' AS cust
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\indrl_sectr_mo_snap.parquet' AS indrl
+        ON cust.indrl_sectr_cd = indrl.indrl_sectr_cd
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\instutnl_cust_mo_snap.parquet' AS inst
+        ON cust.cust_id = inst.cust_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\indiv_cust_mo_snap.parquet' AS ind
+        ON cust.cust_id = ind.cust_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\cust_ocptn_sectr_mo_snap.parquet' AS ocptn
+        ON ind.ocptn_sectr_cd = ocptn.ocptn_sectr_cd
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\cust_geo_mo_snap.parquet' AS geo
+        ON cust.cust_id = geo.cust_id
+;

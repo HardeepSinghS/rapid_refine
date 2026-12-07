@@ -1,0 +1,24 @@
+SELECT
+    appl_id,
+    me_dt,
+    aa_num,
+    acct_id,
+    acct_num,
+    apprl_dt,
+    facility_id,
+    facility_num,
+    ccpt_tag,
+    business_channel,
+    natr_of_appl,
+    appl_sts,
+    cury_cd,
+    cr_lmt_appr_amt,
+    acpt_dt,
+    ent_cd,
+    ccpt_sub_clas_cd,
+    energy_src_cd,
+    prod_type_cd,
+    cust_id
+FROM my_eprd2_vr_cdm.ln_appl_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

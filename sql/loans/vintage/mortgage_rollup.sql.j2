@@ -1,0 +1,21 @@
+-- Multi-month Mortgage vintage rollup combining all monthly slices from vintage/mortgage.sql.j2
+-- and computing cross-month mob_rank (matching 05 mort_vintage_strt.sql).
+SELECT
+    me_dt:          me_dt,
+    acct_id:        acct_id,
+    booking:        booking,
+    yr:             yr,
+    mob:            mob,
+    mob_rank:       DENSE_RANK() OVER (PARTITION BY yr ORDER BY mob DESC),
+    applim_rng:     applim_rng,
+    amrt_term:      amrt_term,
+    tenure_rng:     tenure_rng,
+    released_flag:  released_flag,
+    ltv_per:        ltv_per,
+    ltv_rng:        ltv_rng,
+    mia:            mia,
+    mia2plus_avg:   mia2plus,
+    gil_avg:        gil
+FROM read_parquet('{{ output_path }}\*\vintage\mortgage.parquet')
+WHERE yr >= 2018
+;

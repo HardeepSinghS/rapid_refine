@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    lsx_ext_sys_acct_num,
+    cms_lsp_appr_lmts_id
+FROM my_eprd2_vr_cdm.mbb_cms_account
+WHERE me_dt = DATE '{{ run_date }}'
+;

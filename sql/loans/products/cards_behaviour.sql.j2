@@ -1,0 +1,13 @@
+SELECT
+    acct_id:        acct_id,
+    blk_cd:         blk_cd,
+    blk_desc:       blk_desc,
+    blk_dt:         blk_dt,
+    alt_blk_cd:     alt_blk_cd,
+    alt_blk_desc:   alt_blk_desc,
+    alt_blk_dt:     alt_blk_dt,
+    bhvral_scr:     bhvral_scr,
+    bhvral_scr_dt:  bhvral_scr_dt,
+    card_expn_dt:   card_expn_dt
+FROM '{{ file_path }}\{{ run_date }}\card_acct_mo_snap.parquet'
+;

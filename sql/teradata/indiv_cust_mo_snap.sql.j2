@@ -1,0 +1,20 @@
+SELECT
+    me_dt,
+    cust_id,
+    dt_of_birth,
+    gndr,
+    ntlty,
+    mrtl_sts,
+    ethinicity,
+    edu_lvl_cd,
+    emplyr_nm,
+    emp_type_cd,
+    ocptn_sectr_cd,
+    cust_ocptn_cd,
+    cust_ocptn,
+    cust_mo_incm_rng,
+    estmtd_mo_net_incm,
+    estmtd_mo_grs_incm
+FROM my_eprd2_vr_cdm.indiv_cust_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

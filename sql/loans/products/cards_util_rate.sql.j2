@@ -1,0 +1,34 @@
+WITH
+    cust_util_agg AS (
+        SELECT
+            acct.me_dt,
+            acct.acct_id,
+            cust.cust_id,
+            lim.cr_lmt_appr_globl_amt AS approved_limit,
+            SUM(lim.cr_lmt_utilised_globl_amt) AS utilised_amt
+        FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+            INNER JOIN '{{ file_path }}\{{ run_date }}\cust_mo_snap.parquet' AS cust
+                ON acct.prmry_cust_id = cust.cust_id
+            INNER JOIN '{{ file_path }}\{{ run_date }}\mo_acct_scty_clas_prvsn.parquet' AS scty
+                ON acct.acct_id = scty.acct_id
+            LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_lmt.parquet' AS lim
+                ON acct.acct_id = lim.acct_id
+        WHERE acct.ln_of_bus_id = 'Credit Cards'
+          AND lim.cr_lmt_appr_globl_amt > 0
+        GROUP BY
+            acct.me_dt,
+            acct.acct_id,
+            cust.cust_id,
+            lim.cr_lmt_appr_globl_amt
+    )
+SELECT
+    me_dt:          me_dt,
+    acct_id:        acct_id,
+    cust_id:        cust_id,
+    utilised_rate:  SUM(utilised_amt / NULLIF(approved_limit, 0))
+FROM cust_util_agg
+GROUP BY
+    me_dt,
+    cust_id,
+    acct_id
+;

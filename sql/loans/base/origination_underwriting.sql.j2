@@ -1,0 +1,49 @@
+SELECT DISTINCT
+    acct_id:        acct.acct_id,
+    aa_aprvd_dt:    acct.aa_aprvd_dt,
+    aa_number:      los.aa_num,
+    los_acct_num:   los.acct_num,
+    apprvl_dt:      los.apprvl_dt,
+    dsr_ratio:      los.dsr_ratio,
+    dsr_rng:
+        CASE
+            WHEN los.dsr_ratio > 100 THEN '>100%'
+            WHEN los.dsr_ratio > 95  THEN '>95 to <=100%'
+            WHEN los.dsr_ratio > 90  THEN '>90 to <=95%'
+            WHEN los.dsr_ratio > 85  THEN '>85 to <=90%'
+            WHEN los.dsr_ratio > 80  THEN '>80 to <=85%'
+            WHEN los.dsr_ratio > 75  THEN '>75 to <=80%'
+            WHEN los.dsr_ratio > 70  THEN '>70 to <=75%'
+            WHEN los.dsr_ratio > 65  THEN '>65 to <=70%'
+            WHEN los.dsr_ratio > 60  THEN '>60 to <=65%'
+            WHEN los.dsr_ratio > 55  THEN '>55 to <=60%'
+            WHEN los.dsr_ratio > 50  THEN '>50 to <=55%'
+            WHEN los.dsr_ratio > 45  THEN '>45 to <=50%'
+            WHEN los.dsr_ratio > 40  THEN '>40 to <=45%'
+            WHEN los.dsr_ratio > 0   THEN '<=40%'
+            ELSE 'Not Populated'
+        END,
+    mrgn_of_advn:   los.mrgn_of_advn,
+    cash_price:     los.pur_prc,
+    crd_appl_type:  los.crd_appl_type,
+    tot_lmt_crd:    los.tot_lmt_crd,
+    score_val:      los.score_val,
+    score_ratg:     los.score_ratg,
+    score_dt:       los.score_dt,
+    scrcrd_id:      los.scrcrd_id
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\dv_ln_orig.parquet' AS los
+        ON acct.acct_id = los.acct_id
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

@@ -1,0 +1,6 @@
+SELECT DISTINCT
+    acct_id,
+    pymt_dt
+FROM my_eprd2_vr_cdm.cust_ln_pymt_tran
+WHERE pymt_dt = DATE '{{ run_date }}'
+;

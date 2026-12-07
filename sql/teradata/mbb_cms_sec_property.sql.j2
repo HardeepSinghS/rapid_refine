@@ -1,0 +1,26 @@
+SELECT
+    me_dt,
+    cms_collateral_id,
+    property_type,
+    property_usage,
+    state,
+    title_type,
+    mukim,
+    district,
+    category_of_land_use,
+    security_location,
+    sale_purchase_value,
+    postcode,
+    land_area,
+    land_area_uom,
+    builtup_area,
+    builtup_area_uom,
+    abandoned_project,
+    property_completed_flag,
+    property_well_developed_flag,
+    cmv,
+    source_id,
+    status
+FROM my_eprd2_vr_cdm.mbb_cms_sec_property
+WHERE me_dt = DATE '{{ run_date }}'
+;

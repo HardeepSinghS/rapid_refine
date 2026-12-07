@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    ocptn_sectr_cd,
+    ocptn_sectr_desc
+FROM my_eprd2_vr_cdm.cust_ocptn_sectr_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

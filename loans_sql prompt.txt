@@ -1,0 +1,97 @@
+I have a data project named rapid_refine with the following structure:
+
+rapid_refine
+├── sql
+    ├── teradata
+    │    ├── acct_impar_ases_mo_snap.sql.j2
+    │    ├── acct_mo_snap.sql.j2
+    │    ├── brnch_mo_snap.sql.j2
+    │    ├── busn_ctr.sql.j2
+    │    ├── card_acct_mo_snap.sql.j2
+    │    ├── ctry_mo_snap.sql.j2
+    │    ├── cust_edu_lvl_mo_snap.sql.j2
+    │    ├── cust_geo_mo_snap.sql.j2
+    │    ├── cust_ln_pymt_tran.sql.j2
+    │    ├── cust_mo_snap.sql.j2
+    │    ├── cust_ocptn_sectr_mo_snap.sql.j2
+    │    ├── cust_risk_rt_mo_snap.sql.j2
+    │    ├── cust_smep_mo_snap.sql.j2
+    │    ├── dv_ln_orig.sql.j2
+    │    ├── emp_type_mo_snap.sql.j2
+    │    ├── fincg_type.sql.j2
+    │    ├── grp_cust.sql.j2
+    │    ├── hp_acct.sql.j2
+    │    ├── indiv_cust_mo_snap.sql.j2
+    │    ├── indrl_sectr_mo_snap.sql.j2
+    │    ├── instutnl_cust_mo_snap.sql.j2
+    │    ├── ln_acct_mo_snap.sql.j2
+    │    ├── ln_appl_mo_snap.sql.j2
+    │    ├── mbb_cms_aa.sql.j2
+    │    ├── mbb_cms_account.sql.j2
+    │    ├── mbb_cms_facility.sql.j2
+    │    ├── mbb_cms_limit_sec_map.sql.j2
+    │    ├── mbb_cms_sec_marketable_sec.sql.j2
+    │    ├── mbb_cms_sec_portfolio_item.sql.j2
+    │    ├── mbb_cms_sec_property.sql.j2
+    │    ├── mbb_cms_standard_code.sql.j2
+    │    ├── mercht.sql.j2
+    │    ├── mo_acct_bal.sql.j2
+    │    ├── mo_acct_ftp_dtl.sql.j2
+    │    ├── mo_acct_incm_exp.sql.j2
+    │    ├── mo_acct_lmt.sql.j2
+    │    ├── mo_acct_risk_mtrc.sql.j2
+    │    ├── mo_acct_scty_clas_prvsn.sql.j2
+    │    ├── mo_risk_mtrc_dtls.sql.j2
+    │    ├── prod_mo_snap.sql.j2
+    │    ├── rgn.sql.j2
+    │    ├── tran_type.sql.j2
+    │    └──wrt_off_dtl.sql.j2
+    ├── loans
+    │   ├── base
+    │   │   ├── account_profile.sql.j2
+    │   │   ├── account_registry.sql.j2
+    │   │   ├── credit_exposure.sql.j2
+    │   │   ├── credit_risk.sql.j2
+    │   │   ├── customer_profile.sql.j2
+    │   │   ├── financial_performance.sql.j2
+    │   │   ├── impairment_mfrs9.sql.j2
+    │   │   ├── loan_pricing_terms.sql.j2
+    │   │   ├── origination_underwriting.sql.j2
+    │   │   └── repayment_behaviour.sql.j2
+    │   ├── products
+    │   │   ├──      cards_behaviour.sql.j2
+    │   │   ├──      hire_purchase.sql.j2
+    │   │   └──      properties.sql.j2
+    │   └── vintage
+    │       ├── auto.sql.j2
+    │       ├── cards.sql.j2
+    │       └── mortgage.sql.j2
+    └── sql_dashboards
+        ├── 01 acct_auto.sql
+        ├── 01 acct_mort_latest.sql
+        ├── 01 ccpl_mid.sql
+        ├── 01 rsme_strt.sql
+        ├── 02 auto_cust_strt.sql
+        ├── 02 ccpl_util_rate_cust_lvl.sql
+        ├── 02 mort_prop_strt.sql
+        ├── 03 auto_vintage_strt.sql
+        ├── 03 ccpl_dv_ln_orig.sql
+        ├── 03 mort_los_strt.sql
+        ├── 04 mort_cust_strt.sql
+        ├── 05 ccpl_vintage_new.sql
+        ├── 05 mort_vintage_strt.sql
+        └── 06 FCF Data.sql
+
+The sql_dashboards contains sql codes (Teradata dialect) executed against the enterprise database. The results are extracted as CSV's before further data cleaning is done using Python scripts. Finally the verified data is inputed into a PowerBI data model to feed the enterprise Risk Reporting Dashboard. Note that this is the original codebase developed a few years ago. Since I are relying on the enterprise database to execute complex SQL code, I am sometimes resources costrained and my jobs are sometimes cancelled halfway by the team managing the enterprise databases.
+
+To overcome this issue, I have attempted the following:
+ - Extract raw data from Teradata (see teradata folder) and store on my network storage.
+ - Rewrite the queries to use DuckDB (see loans folder) to process locally on a 32GB RAM machine. I have taken this opportunity to rewrite the code to eliminate duplicate computes. Also note that my code is not fully completed yet.
+
+To make it easier, I have compressed all the SQL files in sql_dashboards into a single markdown file named loans_sql_original.md. I have also compressed all the SQL for teradata folder into a single file named teradata_extract.md. The same was done for the loans folder, where the single file representing all files in this folder is loans_sql_restructured.md.
+
+I want you to do the following:
+- recreate the folder structure from the markdown files into this folder.
+- Look at the code in loans_sql_original.md file and ensure that all relevant tables and columns are in the codes in teradata_extract.md.
+- Ensure that the code that I have rewritten (loans_sql_restructured.md) is correct and complies to the code in loans_sql_original.md.
+- Complete any code that I have created.

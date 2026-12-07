@@ -1,0 +1,21 @@
+SELECT
+    acct_id:        hp.acct_id,
+    veh_mfr:        hp.veh_mfr,
+    veh_type:       hp.veh_type,
+    invc_prc:       hp.invc_prc,
+    mdl_desc:       hp.mdl_desc,
+    mrgn_of_advn:   (lim.cr_lmt_appr_globl_amt / NULLIF(hp.invc_prc, 0)) * 100.0,
+    moa_rng:
+        CASE
+            WHEN mrgn_of_advn > 90 THEN '>90%'
+            WHEN mrgn_of_advn > 80 THEN '>80 to <=90%'
+            WHEN mrgn_of_advn > 70 THEN '>70 to <=80%'
+            WHEN mrgn_of_advn > 60 THEN '>60 to <=70%'
+            WHEN mrgn_of_advn > 50 THEN '>50 to <=60%'
+            WHEN mrgn_of_advn > 0  THEN '<=50%'
+            ELSE 'No Info'
+        END
+FROM '{{ file_path }}\{{ run_date }}\hp_acct.parquet' AS hp
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_lmt.parquet' AS lim
+        ON hp.acct_id = lim.acct_id
+;

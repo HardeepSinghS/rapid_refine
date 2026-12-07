@@ -1,0 +1,13 @@
+SELECT
+    me_dt,
+    cust_id,
+    grp_cust_id,
+    natr_of_busn,
+    orgn_estbld_dt,
+    rel_mgr_id,
+    trd_cust_grp_cd,
+    trd_cust_sts,
+    yr_of_in_opr
+FROM my_eprd2_vr_cdm.instutnl_cust_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

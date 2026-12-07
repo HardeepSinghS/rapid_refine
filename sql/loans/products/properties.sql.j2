@@ -1,0 +1,66 @@
+SELECT
+    me_dt:                          acct.me_dt,
+    acct_num:                       acct.lsx_ext_sys_acct_num,
+    state:                          prop.state,
+    state_desc:                     states.entry_name,
+    prop_type:                      prop_type.entry_name,
+    prop_desc:
+        CASE
+            WHEN prop_type.entry_name NOT IN (
+                'Terrace House',
+                'Semi-Detached House',
+                'Detached House',
+                'Flat/Apartment Unit',
+                'Condominium Unit'
+            )
+                THEN 'Others'
+            ELSE prop_type.entry_name
+        END,
+    title_type:                     title.entry_name,
+    mukim_type:                     mukim.entry_name,
+    district:                       district.entry_name,
+    land_usage:                     land_use.entry_name,
+    prop_usage:                     prop_use.entry_name,
+    postcode:                       prop.postcode,
+    land_area:                      prop.land_area,
+    land_area_uom:                  prop.land_area_uom,
+    builtup_area:                   prop.builtup_area,
+    builtup_area_uom:               prop.builtup_area_uom,
+    abandoned_project:              prop.abandoned_project,
+    property_completed_flag:        prop.property_completed_flag,
+    property_well_developed_flag:   prop.property_well_developed_flag,
+    snp:                            prop.sale_purchase_value,
+    cmv:                            prop.cmv
+FROM '{{ file_path }}\{{ run_date }}\mbb_cms_account.parquet' AS acct
+    INNER JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_limit_sec_map.parquet' AS lim
+        ON acct.cms_lsp_appr_lmts_id = lim.cms_lsp_appr_lmts_id
+    INNER JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_sec_property.parquet' AS prop
+        ON  lim.cms_collateral_id = prop.cms_collateral_id
+        AND prop.source_id = '111'
+        AND prop.status = 'ACTIVE'
+    INNER JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS states
+        ON  states.entry_code = prop.state
+        AND states.country = 'MY'
+        AND states.category_name = 'State'
+    INNER JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS prop_type
+        ON  prop_type.entry_code = prop.property_type
+        AND prop_type.country = 'MY'
+        AND prop_type.category_name = 'Property Type'
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS title
+        ON  title.entry_code = prop.title_type
+        AND title.category_name = 'Title Type'
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS mukim
+        ON  mukim.entry_code = prop.mukim
+        AND mukim.category_name = 'Mukim'
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS district
+        ON  district.entry_code = prop.district
+        AND district.category_name = 'District'
+        AND district.country = prop.security_location
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS prop_use
+        ON  prop_use.entry_code = prop.property_usage
+        AND prop_use.category_name = 'Property Usage'
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mbb_cms_standard_code.parquet' AS land_use
+        ON  land_use.entry_code = prop.category_of_land_use
+        AND land_use.category_name = 'Category of Land Use'
+ORDER BY acct_num
+;

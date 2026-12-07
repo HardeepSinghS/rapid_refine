@@ -1,0 +1,66 @@
+SELECT
+    acct_id:                acct.acct_id,
+    rtl_risk_grade:         risk.rtl_risk_grade,
+    cust_risk_grade:        cust.risk_grade_prcn,
+    risk_grade:
+        IF(
+            acct.ln_of_bus_id = 'SME Lending',
+            cust.risk_grade_prcn,
+            risk.rtl_risk_grade
+        ),
+{% if prev_run_date is defined and prev_run_date %}
+    prev_rtl_risk_grade:    prev_risk.rtl_risk_grade,
+    prev_cust_risk_grade:   prev_cust.risk_grade_prcn,
+    prev_risk_grade:
+        IF(
+            acct.ln_of_bus_id = 'SME Lending',
+            prev_cust.risk_grade_prcn,
+            prev_risk.rtl_risk_grade
+        ),
+{% else %}
+    prev_rtl_risk_grade:    CAST(NULL AS VARCHAR),
+    prev_cust_risk_grade:   CAST(NULL AS VARCHAR),
+    prev_risk_grade:        CAST(NULL AS VARCHAR),
+{% endif %}
+    ltv_ratio:              risk.ltv_ratio,
+    best_el_estimate:       risk.best_el_estmtd_globl_amt,
+    pd:                     risk.prbty_of_dflt,
+    lgd:                    risk.loss_gvn_dflt,
+    ead:                    risk.expsr_at_dflt_globl_amt,
+    rwa:                    risk.rwa_aft_rmg_aft_scf_globl_amt,
+    rwa_after_risk_mit_amt: risk.rwa_after_risk_mit_amt,
+    expected_loss:          risk.exptd_loss_globl_amt,
+    undrw_globl_amt:        dtls.undrw_globl_amt,
+    drw_globl_amt:          dtls.drw_globl_amt
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_risk_mtrc.parquet' AS risk
+        ON acct.acct_id = risk.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_risk_mtrc_dtls.parquet' AS dtls
+        ON acct.acct_id = dtls.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\cust_risk_rt_mo_snap.parquet' AS cust
+        ON acct.prmry_cust_id = cust.cust_id
+{% if prev_run_date is defined and prev_run_date %}
+    LEFT JOIN (
+        SELECT
+            acct_id,
+            rtl_risk_grade
+        FROM '{{ file_path }}\{{ prev_run_date }}\mo_acct_risk_mtrc.parquet'
+        WHERE expsr_at_dflt_globl_amt > 0
+    ) AS prev_risk
+        ON acct.acct_id = prev_risk.acct_id
+    LEFT JOIN '{{ file_path }}\{{ prev_run_date }}\cust_risk_rt_mo_snap.parquet' AS prev_cust
+        ON acct.prmry_cust_id = prev_cust.cust_id
+{% endif %}
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

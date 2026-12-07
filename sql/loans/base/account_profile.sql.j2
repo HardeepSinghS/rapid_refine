@@ -1,0 +1,74 @@
+SELECT
+    acct_id:                acct.acct_id,
+    ln_of_bus_id:           acct.ln_of_bus_id,
+    busn_segmt_id:          acct.busn_segmt_id,
+    fincg_type_cd:          acct.fincg_type_cd,
+    fincg_type_desc:        ft.fincg_type_desc,
+    acct_sts:               acct.acct_sts,
+    acct_clsd_ind:          acct.acct_clsd_ind,
+    acct_clsd_dt:           acct.acct_clsd_dt,
+    aa_aprvd_dt:            acct.aa_aprvd_dt,
+    acct_opnd_dt:           acct.acct_opnd_dt,
+    date_first_released:    IF(prod.prod_level4_desc = 'OD', acct.acct_opnd_dt, loan.fst_rlse_dt),
+    date_final_released:    IF(prod.prod_level4_desc = 'OD', acct.acct_opnd_dt, loan.fnl_rlse_dt),
+    jnt_acct_ind:           acct.jnt_acct_ind,
+    parnt_acct_id:          acct.parnt_acct_id,
+    acct_sub_type:          acct.acct_sub_type,
+    bnm_econmc_sectr:       loan.bnm_econmc_sectr,
+    mth_on_book:
+        IF(
+            EXTRACT(YEAR FROM acct.acct_opnd_dt) >= 1954,
+            DATE_DIFF('month', acct.acct_opnd_dt, acct.me_dt) + 1,
+            NULL
+        ),
+    mth_on_book_range:
+        CASE
+            WHEN mth_on_book IS NULL THEN 'Not Populated'
+            WHEN mth_on_book <= 12 THEN 'Up to 12 months'
+            WHEN mth_on_book <= 24 THEN 'Above 12 to 24 months'
+            WHEN mth_on_book <= 36 THEN 'Above 24 to 36 months'
+            WHEN mth_on_book <= 48 THEN 'Above 36 to 48 months'
+            WHEN mth_on_book <= 60 THEN 'Above 48 to 60 months'
+            WHEN mth_on_book <= 72 THEN 'Above 60 to 72 months'
+            ELSE 'Above 72 months'
+        END,
+    branch_id:              acct.acct_opng_brnch_id,
+    brnch_cd:               branch.brnch_cd,
+    brnch_name:             branch.brnch_name,
+    region:                 branch.rgn_name,
+    state:                  branch.st_name,
+    branch_zone:            branch.zn_name,
+    busn_ctr_id:            branch.busn_ctr_id,
+    prod_id:                acct.prod_id,
+    prod_cd:                prod.prod_cd,
+    prod_desc:              prod.prod_desc,
+    prod_level4_desc:       prod.prod_level4_desc,
+    prod_level5_desc:       prod.prod_level5_desc,
+    prod_level6_desc:       prod.prod_level6_desc,
+    prod_level7_desc:       prod.prod_level7_desc,
+    prod_cd_level3:         prod.prod_cd_level3,
+    prod_cd_level5:         prod.prod_cd_level5
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\brnch_mo_snap.parquet' AS branch
+        ON acct.acct_opng_brnch_id = branch.brnch_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\prod_mo_snap.parquet' AS prod
+        ON  acct.prod_id = prod.prod_id
+        AND prod.end_date = DATE '9999-12-31'
+        AND prod.record_deleted_flag = 0
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loan
+        ON acct.acct_id = loan.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\fincg_type.parquet' AS ft
+        ON acct.fincg_type_cd = ft.fincg_type_cd
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

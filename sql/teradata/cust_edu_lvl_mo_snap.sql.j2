@@ -1,0 +1,7 @@
+SELECT
+    me_dt,
+    edu_lvl_cd,
+    edu_lvl_desc
+FROM my_eprd2_vr_cdm.cust_edu_lvl_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

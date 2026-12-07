@@ -1,0 +1,35 @@
+-- Incremental per-month Cards vintage slice (run once per month-end from 2018-01-31 onward).
+-- Aggregate across monthly outputs using vintage/cards_rollup.sql.j2.
+SELECT
+    me_dt:          acct.me_dt,
+    acct_id:        acct.acct_id,
+    fincg_type_cd:  acct.fincg_type_cd,
+    level_5:        prod.prod_level5_desc,
+    booking:        STRFTIME(acct.acct_opnd_dt, '%Y-%m'),
+    yr:             EXTRACT(YEAR FROM acct.acct_opnd_dt)::INTEGER,
+    mob:            DATEDIFF('month', acct.acct_opnd_dt, acct.me_dt),
+    gil:
+        1.0 * IF(
+            impar.impar_stage_cd = 'STAGE3',
+            bal.bal_outst_globl_amt - sec.int_uwi_opng_globl_amt + sec.eir_adj_globl_amt,
+            - sec.int_uwi_opng_globl_amt
+        ) / NULLIF(bal.bal_outst_globl_amt - sec.int_uwi_opng_globl_amt + sec.eir_adj_globl_amt, 0)
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_bal.parquet' AS bal
+        ON acct.acct_id = bal.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_scty_clas_prvsn.parquet' AS sec
+        ON acct.acct_id = sec.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\acct_impar_ases_mo_snap.parquet' AS impar
+        ON acct.acct_id = impar.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\prod_mo_snap.parquet' AS prod
+        ON  acct.prod_id = prod.prod_id
+        AND prod.end_date = DATE '9999-12-31'
+        AND prod.record_deleted_flag = 0
+WHERE acct.me_dt >= DATE '2018-01-01'
+  AND acct.acct_opnd_dt > DATE '2017-12-31'
+  AND acct.acct_opnd_dt IS NOT NULL
+  AND acct.ln_of_bus_id IN ('Credit Cards', 'Cards')
+  AND acct.acct_sts IN ('ACTIVE', 'INACTIVE ACCOUNT', 'TRANSFERRED ACCOUNT')
+  AND bal.bal_outst_globl_amt > 0
+  AND DATEDIFF('month', acct.acct_opnd_dt, acct.me_dt) >= 0
+;

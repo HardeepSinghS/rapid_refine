@@ -1,0 +1,9 @@
+SELECT
+    me_dt,
+    entry_code,
+    entry_name,
+    country,
+    category_name
+FROM my_eprd2_vr_cdm.mbb_cms_standard_code
+WHERE me_dt = DATE '{{ run_date }}'
+;

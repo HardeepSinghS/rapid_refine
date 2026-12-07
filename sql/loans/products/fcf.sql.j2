@@ -1,0 +1,55 @@
+WITH
+    tranche_agg AS (
+        SELECT
+            acct.me_dt,
+            acct.prmry_cust_id,
+            MAX(loans.mth_in_arers) AS tranche_mia,
+            MAX(loans.dpd)          AS tranche_dpd
+        FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+            LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loans
+                ON acct.acct_id = loans.acct_id
+        WHERE acct.acct_sub_type = 'FOREIGN CURRENY LOAN - TRANCH'
+        GROUP BY
+            acct.me_dt,
+            acct.prmry_cust_id
+    )
+SELECT DISTINCT
+    me_dt:                      acct.me_dt,
+    acct_id:                    acct.acct_id,
+    acct_num:                   acct.acct_num,
+    cust_id:                    acct.prmry_cust_id,
+    bnm_balance_after_eir_uwi:
+        bal.bal_outst_globl_amt + scty.eir_adj_globl_amt - scty.int_uwi_clsg_globl_amt,
+    mth_in_arers:               tranche.tranche_mia,
+    tranche_dpd:                tranche.tranche_dpd,
+    released_flag:
+        CASE
+            WHEN loans.fnl_rlse_dt IS NULL THEN 'NO INFO'
+            WHEN loans.fnl_rlse_dt = DATE '1900-01-01' THEN 'PARTIAL RELEASED'
+            ELSE 'FULLY RELEASED'
+        END
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    INNER JOIN '{{ file_path }}\{{ run_date }}\cust_mo_snap.parquet' AS cust
+        ON  acct.prmry_cust_id = cust.cust_id
+        AND cust.sub_mkt_segmt IN ('CFS - INDIVIDUAL', 'CFS - OTHER ENTITIES')
+    INNER JOIN '{{ file_path }}\{{ run_date }}\prod_mo_snap.parquet' AS prod
+        ON  acct.prod_id = prod.prod_id
+        AND prod.end_date = DATE '9999-12-31'
+        AND prod.record_deleted_flag = 0
+        AND prod.prod_level5_desc = 'Mortgage'
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loans
+        ON acct.acct_id = loans.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_bal.parquet' AS bal
+        ON acct.acct_id = bal.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_scty_clas_prvsn.parquet' AS scty
+        ON acct.acct_id = scty.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\acct_impar_ases_mo_snap.parquet' AS impar
+        ON acct.acct_id = impar.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\wrt_off_dtl.parquet' AS wrt
+        ON acct.acct_id = wrt.acct_id
+    LEFT JOIN tranche_agg AS tranche
+        ON acct.prmry_cust_id = tranche.prmry_cust_id
+WHERE acct.acct_sub_type = 'FOREIGN CURRENY LOAN - MASTER'
+  AND impar.impar_stage_cd IN ('STAGE1', 'STAGE2', 'STAGE3')
+  AND (wrt.wrt_off_ind IS NULL OR wrt.wrt_off_ind = 'P')
+;

@@ -1,0 +1,10 @@
+SELECT
+    me_dt,
+    acct_id,
+    int_incm_globl_amt,
+    int_exp_globl_amt,
+    non_int_incm_globl_amt,
+    non_int_exp_globl_amt
+FROM my_eprd2_vr_cdm.mo_acct_incm_exp
+WHERE me_dt = DATE '{{ run_date }}'
+;

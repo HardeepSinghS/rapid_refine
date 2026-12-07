@@ -1,0 +1,20 @@
+SELECT
+    me_dt,
+    cust_id,
+    address_line_1,
+    address_line_2,
+    address_line_3,
+    address_line_4,
+    postcode,
+    city_name,
+    add_lst_main_dt,
+    telephone_number_1,
+    telephone_number_2,
+    telephone_number_3,
+    telephone_number_4,
+    name_of_employer,
+    emp_lst_main_dt,
+    email_address
+FROM my_eprd2_vr_cdm.cust_geo_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

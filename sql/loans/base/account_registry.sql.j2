@@ -1,0 +1,22 @@
+SELECT
+    me_dt:          acct.me_dt,
+    acct_id:        acct.acct_id,
+    acct_num:       acct.acct_num,
+    cust_id:        acct.prmry_cust_id,
+    gcif:           cust.gcif
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\cust_mo_snap.parquet' AS cust
+        ON acct.prmry_cust_id = cust.cust_id
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

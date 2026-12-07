@@ -1,0 +1,27 @@
+SELECT
+    me_dt,
+    acct_id,
+    ecl_opng_globl_amt,
+    ecl_clsg_globl_amt,
+    ecl_chrgd_globl_amt_ftm,
+    ecl_chrgd_globl_amt_fy,
+    ecl_wrt_bk_globl_amt_ftm,
+    ecl_wrt_bk_globl_amt_fy,
+    ecl_wrt_off_globl_amt_ftm,
+    ecl_wrt_off_globl_amt_fy,
+    eir_adj_globl_amt,
+    eir_adj_globl_amt_ftm,
+    eir_adj_globl_amt_fy,
+    eir_adj_opng_globl_amt,
+    expsr_at_dflt_globl_amt,
+    int_uwi_opng_globl_amt,
+    int_uwi_clsg_globl_amt,
+    int_uwi_chrgd_globl_amt_ftm,
+    int_uwi_chrgd_globl_amt_fy,
+    int_uwi_wrt_bk_globl_amt_ftm,
+    int_uwi_wrt_bk_globl_amt_fy,
+    int_uwi_wrt_off_globl_amt_ftm,
+    int_uwi_wrt_off_globl_amt_fy
+FROM my_eprd2_vr_cdm.mo_acct_scty_clas_prvsn
+WHERE me_dt = DATE '{{ run_date }}'
+;

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.yaml
+credentials.json
+
+# IDE
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+
+# Data
+data/
+*.parquet
+*.duckdb
+*.db
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/

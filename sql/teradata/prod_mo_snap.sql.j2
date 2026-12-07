@@ -1,0 +1,29 @@
+SELECT
+    me_dt,
+    prod_id,
+    hiery_type,
+    prod_cd,
+    prod_desc,
+    prod_level8_desc,
+    prod_cd_level8,
+    prod_level7_desc,
+    prod_cd_level7,
+    prod_level6_desc,
+    prod_cd_level6,
+    prod_level5_desc,
+    prod_cd_level5,
+    prod_level4_desc,
+    prod_cd_level4,
+    prod_level3_desc,
+    prod_cd_level3,
+    prod_level2_desc,
+    prod_cd_level2,
+    prod_level1_desc,
+    prod_cd_level1,
+    prod_level0_desc,
+    prod_cd_level0,
+    end_date,
+    record_deleted_flag
+FROM my_eprd2_vr_cdm.prod_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

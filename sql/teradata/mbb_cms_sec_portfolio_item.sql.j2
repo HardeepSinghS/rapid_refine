@@ -1,0 +1,19 @@
+SELECT
+    me_dt,
+    cms_collateral_id,
+    item_id,
+    no_of_units,
+    unit_price_currency,
+    unit_price,
+    stock_exchange,
+    ric,
+    stock_code,
+    isin_code,
+    lead_manager,
+    source_id,
+    status,
+    share_status,
+    issuer_name
+FROM my_eprd2_vr_cdm.mbb_cms_sec_portfolio_item
+WHERE me_dt = DATE '{{ run_date }}'
+;

@@ -1,0 +1,39 @@
+SELECT
+    acct_id:                COALESCE(impar.acct_id, scty.acct_id),
+{% if prev_run_date is defined and prev_run_date %}
+    prev_frs_staging:       prev_impar.impar_stage_cd,
+{% else %}
+    prev_frs_staging:       CAST(NULL AS VARCHAR),
+{% endif %}
+    frs_staging:            impar.impar_stage_cd,
+    impar_dt:               impar.stage3_fst_clasfied_dt,
+    stage_rsn:              impar.stage_rsn,
+    frs_ecl_opng:           scty.ecl_opng_globl_amt,
+    frs_ecl_clsg:           scty.ecl_clsg_globl_amt,
+    frs_ecl_chrgd:          scty.ecl_chrgd_globl_amt_ftm,
+    frs_ecl_chrgd_fy:       scty.ecl_chrgd_globl_amt_fy,
+    frs_ecl_wrt_bk:         scty.ecl_wrt_bk_globl_amt_ftm,
+    frs_ecl_wrt_bk_fy:      scty.ecl_wrt_bk_globl_amt_fy,
+    frs_wrt_off:            scty.ecl_wrt_off_globl_amt_ftm,
+    frs_wrt_off_fy:         scty.ecl_wrt_off_globl_amt_fy,
+    frs_eir:                scty.eir_adj_globl_amt,
+    frs_eir_ftm:            scty.eir_adj_globl_amt_ftm,
+    frs_eir_fy:             scty.eir_adj_globl_amt_fy,
+    frs_eir_opng:           scty.eir_adj_opng_globl_amt,
+    frs_ead:                scty.expsr_at_dflt_globl_amt,
+    frs_int_uwi_opng:       scty.int_uwi_opng_globl_amt,
+    frs_int_uwi_clsg:       scty.int_uwi_clsg_globl_amt,
+    frs_int_uwi_chrgd:      scty.int_uwi_chrgd_globl_amt_ftm,
+    frs_int_uwi_chrgd_fy:   scty.int_uwi_chrgd_globl_amt_fy,
+    frs_int_uwi_wrt_bk:     scty.int_uwi_wrt_bk_globl_amt_ftm,
+    frs_int_uwi_wrt_bk_fy:  scty.int_uwi_wrt_bk_globl_amt_fy,
+    frs_int_uwi_wrt_off:    scty.int_uwi_wrt_off_globl_amt_ftm,
+    frs_int_uwi_wrt_off_fy: scty.int_uwi_wrt_off_globl_amt_fy
+FROM '{{ file_path }}\{{ run_date }}\acct_impar_ases_mo_snap.parquet' AS impar
+    FULL OUTER JOIN '{{ file_path }}\{{ run_date }}\mo_acct_scty_clas_prvsn.parquet' AS scty
+        ON impar.acct_id = scty.acct_id
+{% if prev_run_date is defined and prev_run_date %}
+    LEFT JOIN '{{ file_path }}\{{ prev_run_date }}\acct_impar_ases_mo_snap.parquet' AS prev_impar
+        ON COALESCE(impar.acct_id, scty.acct_id) = prev_impar.acct_id
+{% endif %}
+;

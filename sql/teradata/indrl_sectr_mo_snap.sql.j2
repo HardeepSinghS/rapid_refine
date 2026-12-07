@@ -1,0 +1,21 @@
+SELECT
+    me_dt,
+    indrl_sectr_cd,
+    indrl_sectr_desc,
+    indrl_sectr_lvl0_cd,
+    indrl_sectr_lvl0_desc,
+    indrl_sectr_lvl1_cd,
+    indrl_sectr_lvl1_desc,
+    indrl_sectr_lvl2_cd,
+    indrl_sectr_lvl2_desc,
+    indrl_sectr_lvl3_cd,
+    indrl_sectr_lvl3_desc,
+    indrl_sectr_lvl4_cd,
+    indrl_sectr_lvl4_desc,
+    indrl_sectr_lvl5_cd,
+    indrl_sectr_lvl5_desc,
+    indrl_sectr_lvl6_cd,
+    indrl_sectr_lvl6_desc
+FROM my_eprd2_vr_cdm.indrl_sectr_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;

@@ -1,0 +1,19 @@
+-- Multi-month Auto vintage rollup combining all monthly slices produced by vintage/auto.sql.j2.
+SELECT
+    me_dt:          me_dt,
+    acct_id:        acct_id,
+    booking:        booking,
+    yr:             yr,
+    mob:            mob,
+    applim_rng:     applim_rng,
+    gil_avg:        AVG(gil)
+FROM read_parquet('{{ output_path }}\*\vintage\auto.parquet')
+WHERE yr >= 2020
+GROUP BY
+    me_dt,
+    acct_id,
+    booking,
+    yr,
+    mob,
+    applim_rng
+;

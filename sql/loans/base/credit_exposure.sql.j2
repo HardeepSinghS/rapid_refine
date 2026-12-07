@@ -1,0 +1,53 @@
+SELECT
+    acct_id:                acct.acct_id,
+    fst_rlse_dt:            loans.fst_rlse_dt,
+    fnl_rlse_dt:            loans.fnl_rlse_dt,
+    ln_tenure:              loans.ln_term,
+    inst_amt:               loans.instalment_amt,
+    approved_limit:         limits.cr_lmt_appr_globl_amt,
+    released_amt:           limits.cr_lmt_utilised_globl_amt, -- utilised_amt
+    cr_lmt_drwg_globl_amt:  limits.cr_lmt_drwg_globl_amt,
+    maturity_dt:            acct.maturity_dt,
+    bnm_balance:            bal.bal_outst_globl_amt::DECIMAL(18, 2),
+    ln_term:
+        CAST(
+            TRY_CAST(NULLIF(TRIM(CAST(loans.ln_term AS VARCHAR)), '') AS DOUBLE) / 30.0
+            AS DECIMAL(18, 0)
+        ),
+    tenure_rng:
+        CASE
+            WHEN ln_term > 108 THEN '>9yr'
+            WHEN ln_term > 96  THEN '>8 to <=9yr'
+            WHEN ln_term > 84  THEN '>7 to <=8yr'
+            WHEN ln_term > 72  THEN '>6 to <=7yr'
+            WHEN ln_term > 60  THEN '>5 to <=6yr'
+            WHEN ln_term > 48  THEN '>4 to <=5yr'
+            WHEN ln_term > 36  THEN '>3 to <=4yr'
+            WHEN ln_term > 0   THEN '<=3yr'
+            ELSE 'No Info'
+        END,
+    hps_loan_tenure:
+        CAST(
+            TRY_CAST(NULLIF(TRIM(CAST(loans.ln_term AS VARCHAR)), '') AS DOUBLE) / 30.5
+            AS DECIMAL(18, 0)
+        )
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loans
+        ON acct.acct_id = loans.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_lmt.parquet' AS limits
+        ON acct.acct_id = limits.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\mo_acct_bal.parquet' AS bal
+        ON acct.acct_id = bal.acct_id
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

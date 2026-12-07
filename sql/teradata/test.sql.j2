@@ -1,0 +1,73 @@
+SELECT DISTINCT
+    aa.me_dt,
+    aa.cms_lsp_lmt_profile_id,
+    aa.llp_le_id,
+    aa.llp_bca_ref_num,
+    aa.cms_bca_status,
+    aa.cms_orig_country,
+    aa.source_id,
+    fac.me_dt,
+    fac.cms_lsp_appr_lmts_id,
+    fac.cms_limit_profile_id,
+    fac.lmt_id,
+    fac.source_id,
+    fac.lmt_prd_type_value,
+    fac.cms_limit_status,
+    fac.lmt_fac_type_value,
+    lim.me_dt,
+    lim.cms_lsp_appr_lmts_id,
+    lim.cms_collateral_id,
+    lim.status,
+    mkt.me_dt,
+    mkt.cms_collateral_id,
+    mkt.subtype_name,
+    mkt.source_id,
+    mkt.security_location,
+    mkt.source_security_type,
+    mkt.status,
+    mkt.type_name,
+    ptf.me_dt,
+    ptf.cms_collateral_id,
+    ptf.item_id,
+    ptf.no_of_units,
+    ptf.unit_price_currency,
+    ptf.unit_price,
+    ptf.stock_exchange,
+    ptf.ric,
+    ptf.stock_code,
+    ptf.isin_code,
+    ptf.lead_manager,
+    ptf.source_id,
+    ptf.status,
+    ptf.share_status,
+    ptf.issuer_name
+FROM
+    mbb_cms_aa AS aa
+        JOIN mbb_cms_facility AS fac
+            ON aa.cms_lsp_lmt_profile_id = fac.cms_limit_profile_id
+        JOIN mbb_cms_limit_sec_map AS lim
+            ON fac.cms_lsp_appr_lmts_id = lim.cms_lsp_appr_lmts_id
+        JOIN mbb_cms_sec_marketable_sec AS mkt
+            ON lim.cms_collateral_id = mkt.cms_collateral_id
+        JOIN mbb_cms_sec_portfolio_item AS ptf
+            ON mkt.cms_collateral_id = ptf.cms_collateral_id
+WHERE lim.status IN ('I', 'U')
+  AND mkt.status = 'ACTIVE'
+  AND mkt.type_name = 'Marketable Securities'
+  AND mkt.subtype_name IN (
+        'Main Index - Local',
+        'Main Index - Foreign',
+        'Other Listed - Local',
+        'Other Listed - Foreign'
+    )
+  AND aa.me_dt = '2026-07-31'
+  AND fac.me_dt = '2026-07-31'
+  AND lim.me_dt = '2026-07-31'
+  AND mkt.me_dt = '2026-07-31'
+  AND ptf.me_dt = '2026-07-31'
+  AND fac.cms_limit_status = 'ACTIVE'
+  AND aa.cms_bca_status IN (
+        'APPROVED',
+        'DISBURSED',
+        'RENEWAL'
+    )

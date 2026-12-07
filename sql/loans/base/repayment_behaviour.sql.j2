@@ -1,0 +1,58 @@
+SELECT
+    acct_id:            acct.acct_id,
+    npl_dt:             loans.npl_dt,
+    npl_ind:            loans.npl_ind,
+    dpd:                loans.dpd,
+{% if prev_run_date is defined and prev_run_date %}
+    prev_mia:           prev_loans.mth_in_arers,
+{% else %}
+    prev_mia:           CAST(NULL AS INTEGER),
+{% endif %}
+    mia:                loans.mth_in_arers,
+    mia_inst:           loans.mth_in_arers_inst,
+    amt_due_inst:       loans.total_amount_due_inst,
+    mia_int:            loans.mth_in_arers_int,
+    amt_due_int:        loans.total_amount_due_int,
+    total_amount_due:   loans.total_amount_due,
+    last_payment_date:  pymt.pymt_dt,
+    sma_ind:            loans.spl_mention_acct_ind,
+    akpk_ind:           loans.akpk_ind,
+    rschdd_ind:         loans.rschdd_ind,
+    restructured_ind:   loans.restructured_ind,
+    remv_rstrcd_ind:    loans.remv_rstrcd_ind,
+    remv_rstrcd_dt:     loans.remv_rstrcd_dt,
+    remv_rschd_ind:     loans.remv_rschd_ind,
+    remv_rschd_dt:      loans.remv_rschd_dt,
+    date_regularised:   loans.regularised_dt_from_npl,
+    fst_dbtful_dt:      loans.fst_dbtful_dt,
+    cag_ind:            loans.cag_ind,
+    wrt_off_ind:        wrt.wrt_off_ind
+FROM '{{ file_path }}\{{ run_date }}\acct_mo_snap.parquet' AS acct
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\ln_acct_mo_snap.parquet' AS loans
+        ON acct.acct_id = loans.acct_id
+    LEFT JOIN '{{ file_path }}\{{ run_date }}\wrt_off_dtl.parquet' AS wrt
+        ON acct.acct_id = wrt.acct_id
+    LEFT JOIN (
+        SELECT DISTINCT
+            acct_id,
+            pymt_dt
+        FROM '{{ file_path }}\{{ run_date }}\cust_ln_pymt_tran.parquet'
+    ) AS pymt
+        ON acct.acct_id = pymt.acct_id
+{% if prev_run_date is defined and prev_run_date %}
+    LEFT JOIN '{{ file_path }}\{{ prev_run_date }}\ln_acct_mo_snap.parquet' AS prev_loans
+        ON acct.acct_id = prev_loans.acct_id
+{% endif %}
+WHERE acct.ln_of_bus_id IN (
+        'Mortgage',
+        'Credit Cards',
+        'Cards',
+        'Auto',
+        'Auto Finance',
+        'SME Lending'
+    )
+   OR acct.acct_sub_type IN (
+        'FOREIGN CURRENY LOAN - MASTER',
+        'FOREIGN CURRENY LOAN - TRANCH'
+    )
+;

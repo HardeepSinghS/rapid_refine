@@ -1,0 +1,12 @@
+SELECT
+    me_dt,
+    cms_collateral_id,
+    subtype_name,
+    source_id,
+    security_location,
+    source_security_type,
+    status,
+    type_name
+FROM my_eprd2_vr_cdm.mbb_cms_sec_marketable_sec
+WHERE me_dt = DATE '{{ run_date }}'
+;

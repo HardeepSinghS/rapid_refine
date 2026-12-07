@@ -1,0 +1,28 @@
+WITH
+    base AS (
+        SELECT
+            acct_id,
+            veh_type,
+            veh_mfr,
+            invc_prc,
+            mdl_desc,
+            ROW_NUMBER() OVER (
+                PARTITION BY acct_id
+                ORDER BY
+                    CASE
+                        WHEN veh_mfr IS NULL OR veh_mfr = 'NO DESCRIPTION' THEN 1
+                        ELSE 0
+                    END,
+                    veh_mfr
+            ) AS row_num
+        FROM my_eprd2_vr_cdm.hp_acct
+    )
+SELECT
+    acct_id,
+    veh_type,
+    veh_mfr,
+    invc_prc,
+    mdl_desc
+FROM base
+WHERE row_num = 1
+;

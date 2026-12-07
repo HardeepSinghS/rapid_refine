@@ -1,0 +1,13 @@
+SELECT
+    me_dt,
+    rebase_ind,
+    ucif_cust_id,
+    ucif_cust_num,
+    gcif_cust_num,
+    cust_nm,
+    sub_mkt_segmt_cd,
+    sub_mkt_segmt,
+    smep_tag
+FROM my_eprd2_vr_cdm.cust_smep_mo_snap
+WHERE me_dt = DATE '{{ run_date }}'
+;
